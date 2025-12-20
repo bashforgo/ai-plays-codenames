@@ -4,10 +4,13 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "mastra dev",
     "build": "mastra build",
-    "start": "mastra start"
+    "start": "mastra start",
+    "lint": "eslint .",
+    "lint-fix": "eslint --fix .",
+    "prettier-check": "prettier --check .",
+    "prettier-write": "prettier --write ."
   },
   "keywords": [],
   "author": "",
@@ -26,8 +29,14 @@
     "zod": "^4.2.1"
   },
   "devDependencies": {
+    "@eslint/js": "^9.39.2",
     "@types/node": "^25.0.3",
+    "eslint": "^9.39.2",
+    "eslint-config-prettier": "^10.1.8",
+    "jiti": "^2.6.1",
     "mastra": "^1.0.0-beta.11",
-    "typescript": "^5.9.3"
+    "prettier": "^3.7.4",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.50.0"
   }
 }
