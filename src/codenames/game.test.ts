@@ -556,7 +556,9 @@ describe.runIf(shouldFuzz)("Game fuzz test", () => {
       }
     } catch (error) {
       console.error("Rollout failed with seed:", seed);
-      console.error(...Object.entries(game));
+      for (const [key, value] of Object.entries(game)) {
+        console.error(`${key}:`, value);
+      }
       throw error;
     }
   };

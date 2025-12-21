@@ -89,6 +89,7 @@ export class Game {
   public readonly currentPhase: GamePhase;
   public readonly actionHistory: readonly ActionRecord[];
   public readonly winner?: Team;
+
   public get operativeViewCards(): readonly OperativeViewCard[] {
     return this.cards.map(
       (card): OperativeViewCard => ({
@@ -134,7 +135,7 @@ export class Game {
     }
   }
 
-  private constructor(
+  public constructor(
     cards: Game["cards"],
     currentTeam: Game["currentTeam"],
     currentPhase: Game["currentPhase"],
