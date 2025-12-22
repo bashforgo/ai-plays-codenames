@@ -30,23 +30,23 @@ describe("Game", () => {
       [Color.Red, "Bomb"],
       [Color.Blue, "Yard"],
       [Color.Blue, "Fly"],
-      [Color.Neutral, "Mine"],
+      [Color.Bystander, "Mine"],
       [Color.Blue, "Swing"],
-      [Color.Neutral, "Foot"],
+      [Color.Bystander, "Foot"],
       [Color.Blue, "Washer"],
-      [Color.Neutral, "Staff"],
+      [Color.Bystander, "Staff"],
       [Color.Red, "Spike"],
-      [Color.Neutral, "Embassy"],
-      [Color.Neutral, "Olympus"],
+      [Color.Bystander, "Embassy"],
+      [Color.Bystander, "Olympus"],
       [Color.Blue, "Compound"],
       [Color.Blue, "Van"],
       [Color.Red, "Disease"],
-      [Color.Neutral, "Helicopter"],
+      [Color.Bystander, "Helicopter"],
       [Color.Blue, "Laser"],
       [Color.Blue, "Gas"],
       [Color.Red, "Nurse"],
       [Color.Red, "Horseshoe"],
-      [Color.Neutral, "Dog"],
+      [Color.Bystander, "Dog"],
     ]);
     expect(game.cards).not.toContain(
       expect.objectContaining({ revealed: true }),
@@ -58,11 +58,11 @@ describe("Game", () => {
   });
 
   describe("Spymaster phase", () => {
-    describe("Hint action", () => {
+    describe("Clue action", () => {
       beforeEach(() => {
         game = game.takeAction({
-          type: ActionType.Hint,
-          hint: "test",
+          type: ActionType.Clue,
+          clue: "test",
           number: 2,
         });
       });
@@ -73,8 +73,8 @@ describe("Game", () => {
         expect(game.actionHistory).toContainEqual({
           team: Team.Blue,
           action: {
-            type: ActionType.Hint,
-            hint: "test",
+            type: ActionType.Clue,
+            clue: "test",
             number: 2,
           },
         });
@@ -234,8 +234,8 @@ describe("Game", () => {
               describe("Red team's turn", () => {
                 beforeEach(() => {
                   game = game.takeAction({
-                    type: ActionType.Hint,
-                    hint: "test",
+                    type: ActionType.Clue,
+                    clue: "test",
                     number: Infinity,
                   });
                 });
@@ -247,8 +247,8 @@ describe("Game", () => {
                   expect(game.actionHistory).toContainEqual({
                     team: Team.Red,
                     action: {
-                      type: ActionType.Hint,
-                      hint: "test",
+                      type: ActionType.Clue,
+                      clue: "test",
                       number: Infinity,
                     },
                   });
@@ -297,7 +297,7 @@ describe("Game", () => {
           });
         });
 
-        describe("Guess action - incorrect guess - neutral card", () => {
+        describe("Guess action - incorrect guess - bystander card", () => {
           beforeEach(() => {
             game = game.takeAction({
               type: ActionType.Guess,
@@ -317,7 +317,7 @@ describe("Game", () => {
               [null, "Bomb"],
               [null, "Yard"],
               [null, "Fly"],
-              [Color.Neutral, "Mine"],
+              [Color.Bystander, "Mine"],
               [null, "Swing"],
               [null, "Foot"],
               [null, "Washer"],
@@ -340,7 +340,7 @@ describe("Game", () => {
           it("reveals the card and ends the turn", () => {
             expect(game.cards).toContainEqual({
               word: "Mine",
-              color: Color.Neutral,
+              color: Color.Bystander,
               isRevealed: true,
             });
             expect(game.currentTeam).toBe(Team.Red);
@@ -423,11 +423,11 @@ describe("Game", () => {
           });
 
           describe("No further actions allowed", () => {
-            it("rejects Hint action", () => {
+            it("rejects Clue action", () => {
               expect(() => {
                 game.takeAction({
-                  type: ActionType.Hint,
-                  hint: "another",
+                  type: ActionType.Clue,
+                  clue: "another",
                   number: 1,
                 });
               }).toThrow();
@@ -476,11 +476,11 @@ describe("Game", () => {
         });
 
         describe("Invalid actions", () => {
-          it("rejects Hint action", () => {
+          it("rejects Clue action", () => {
             expect(() => {
               game.takeAction({
-                type: ActionType.Hint,
-                hint: "another",
+                type: ActionType.Clue,
+                clue: "another",
                 number: 1,
               });
             }).toThrow();
@@ -525,8 +525,8 @@ describe.runIf(shouldFuzz)("Game fuzz test", () => {
         switch (game.currentPhase) {
           case GamePhase.Spymaster: {
             game = game.takeAction({
-              type: ActionType.Hint,
-              hint: "fuzz",
+              type: ActionType.Clue,
+              clue: "fuzz",
               number: 2,
             });
             break;

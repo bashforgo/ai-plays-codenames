@@ -6,7 +6,7 @@ const NUMBER_OF_CARDS = 25;
 const NUMBER_OF_ASSASSINS = 1;
 const NUMBER_OF_FIRST_TEAM_CARDS = 9;
 const NUMBER_OF_SECOND_TEAM_CARDS = 8;
-const NUMBER_OF_EXTRA_GUESSES_PER_HINT = 1;
+const NUMBER_OF_EXTRA_GUESSES_PER_CLUE = 1;
 
 export enum Team {
   Blue = "Blue",
@@ -16,7 +16,7 @@ export enum Team {
 export enum Color {
   Assassin = "Assassin",
   Blue = "Blue",
-  Neutral = "Neutral",
+  Bystander = "Bystander",
   Red = "Red",
 }
 
@@ -37,14 +37,14 @@ export enum GamePhase {
 }
 
 export enum ActionType {
-  Hint = "Hint",
+  Clue = "Clue",
   Guess = "Guess",
   EndTurn = "EndTurn",
 }
 
-export interface HintAction {
-  readonly type: ActionType.Hint;
-  readonly hint: string;
+export interface ClueAction {
+  readonly type: ActionType.Clue;
+  readonly clue: string;
   readonly number: number;
 }
 
@@ -64,7 +64,7 @@ export interface EndTurnAction {
   readonly reason: EndTurnReason;
 }
 
-export type Action = HintAction | GuessAction | EndTurnAction;
+export type Action = ClueAction | GuessAction | EndTurnAction;
 
 export interface ActionRecord<TAction extends Action = Action> {
   readonly team: Team;
@@ -130,7 +130,7 @@ export class Game {
       }
       // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
       while (true) {
-        yield Color.Neutral;
+        yield Color.Bystander;
       }
     }
   }
@@ -161,13 +161,13 @@ export class Game {
       { team: currentTeam, action },
     ]);
 
-    const otherTeam = getNextTeam(currentTeam);
+    const otherTeam = getOtherTeam(currentTeam);
 
     switch (currentPhase) {
       case GamePhase.Spymaster: {
         switch (action.type) {
-          case ActionType.Hint: {
-            return handleSpymasterHint();
+          case ActionType.Clue: {
+            return handleSpymasterClue();
           }
 
           default: {
@@ -203,7 +203,7 @@ export class Game {
       );
     }
 
-    function handleSpymasterHint() {
+    function handleSpymasterClue() {
       nextPhase = GamePhase.Operative;
       return next();
     }
@@ -225,7 +225,7 @@ export class Game {
         case Color[currentTeam]: {
           return handleCorrectGuess();
         }
-        case Color.Neutral:
+        case Color.Bystander:
         case Color[otherTeam]: {
           return handleIncorrectGuess();
         }
@@ -242,19 +242,19 @@ export class Game {
           .every((c) => c.isRevealed);
         if (isWinningGuess) return endGame(currentTeam);
 
-        const hintActionIndex = nextActionHistory.findLastIndex(
-          (a) => a.action.type === ActionType.Hint,
+        const clueActionIndex = nextActionHistory.findLastIndex(
+          (a) => a.action.type === ActionType.Clue,
         );
-        if (hintActionIndex === -1) throw new Error("No hint found?");
-        const [hintRecord, ...guessesSinceHint] = nextActionHistory.slice(
-          hintActionIndex,
-        ) as [ActionRecord<HintAction>, ...ActionRecord<GuessAction>[]];
-        if (hintRecord.team !== currentTeam) throw new Error("Wrong team?");
-        const numberOfGuessesSinceHint = guessesSinceHint.length;
+        if (clueActionIndex === -1) throw new Error("No clue found?");
+        const [clueRecord, ...guessesSinceClue] = nextActionHistory.slice(
+          clueActionIndex,
+        ) as [ActionRecord<ClueAction>, ...ActionRecord<GuessAction>[]];
+        if (clueRecord.team !== currentTeam) throw new Error("Wrong team?");
+        const numberOfGuessesSinceClue = guessesSinceClue.length;
         const maxAllowedGuesses =
-          hintRecord.action.number + NUMBER_OF_EXTRA_GUESSES_PER_HINT;
+          clueRecord.action.number + NUMBER_OF_EXTRA_GUESSES_PER_CLUE;
 
-        return numberOfGuessesSinceHint >= maxAllowedGuesses
+        return numberOfGuessesSinceClue >= maxAllowedGuesses
           ? next().takeAction({
               type: ActionType.EndTurn,
               reason: EndTurnReason.NoMoreGuesses,
@@ -289,5 +289,5 @@ export class Game {
   }
 }
 
-const getNextTeam = (team: Team): Team =>
+export const getOtherTeam = (team: Team): Team =>
   team === Team.Blue ? Team.Red : Team.Blue;

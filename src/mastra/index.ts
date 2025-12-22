@@ -1,17 +1,18 @@
 import { Mastra } from "@mastra/core/mastra";
-import { LibSQLStore } from "@mastra/libsql";
 import { PinoLogger } from "@mastra/loggers";
 import { Observability } from "@mastra/observability";
+import { spymasterAgent } from "~/mastra/agents/spymaster";
+import { storage } from "~/mastra/config/storage";
 import { gameWorkflow } from "~/mastra/workflows/game/workflow";
 
 export const mastra = new Mastra({
+  agents: {
+    spymasterAgent,
+  },
   workflows: {
     gameWorkflow,
   },
-  storage: new LibSQLStore({
-    id: "mastra-storage",
-    url: ":memory:",
-  }),
+  storage,
   logger: new PinoLogger({
     name: "Mastra",
     level: "info",
@@ -19,4 +20,5 @@ export const mastra = new Mastra({
   observability: new Observability({
     default: { enabled: true },
   }),
+  bundler: { sourcemap: true },
 });
