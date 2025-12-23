@@ -3,15 +3,8 @@ import { OpenRouterProviderOptions } from "@openrouter/ai-sdk-provider";
 import dedent from "dedent";
 import z from "zod";
 import { codenamesDescription } from "~/codenames/description";
-import {
-  Action,
-  ActionType,
-  Color,
-  EndTurnReason,
-  Game,
-  getOtherTeam,
-  Team,
-} from "~/codenames/game";
+import { Color, Game, getOtherTeam, Team } from "~/codenames/game";
+import { formatAction } from "~/codenames/utilities/formatAction";
 import { teamBlueModel, teamRedModel } from "~/mastra/config/models";
 
 const REVEALED_PREFIX = "👀";
@@ -264,11 +257,14 @@ export const SpymasterAgentOutputSchema = z.object({
     ),
 });
 
-export const formatGameStateForSpymaster = (game: Game) => {
-  const { currentTeam } = game;
+export const formatGameStateForSpymaster = ({
+  currentTeam,
+  cards,
+  actionHistory,
+}: Game) => {
   const otherTeam = getOtherTeam(currentTeam);
-  const cardsByColor = Map.groupBy(game.cards, (card) => card.color);
-  const currentTeamCards = cardsByColor.get(Color[game.currentTeam]) ?? [];
+  const cardsByColor = Map.groupBy(cards, (card) => card.color);
+  const currentTeamCards = cardsByColor.get(Color[currentTeam]) ?? [];
   const otherTeamCards = cardsByColor.get(Color[otherTeam]) ?? [];
   const bystanderCards = cardsByColor.get(Color.Bystander) ?? [];
   const [assassinCard] = cardsByColor.get(Color.Assassin) ?? [];
@@ -301,7 +297,7 @@ export const formatGameStateForSpymaster = (game: Game) => {
   })();
 
   return dedent.withOptions({ alignValues: true })`
-    Your team color: ${game.currentTeam}
+    Your team color: ${currentTeam}
 
     ${gameStatusSentence}
 
@@ -332,32 +328,13 @@ export const formatGameStateForSpymaster = (game: Game) => {
     The assassin word: ${assassinCard.word}
 
     Action history so far:
-    ${game.actionHistory
-      .map(
-        (record, index) =>
-          `${String(index + 1)}. [${record.team}] ${formatAction(record.action)}`,
-      )
-      .join("\n")}
+    ${
+      actionHistory
+        .map(
+          (record, index) =>
+            `${String(index + 1)}. [${record.team}] ${formatAction(record.action)}`,
+        )
+        .join("\n") || "[None]"
+    }
   `;
-};
-
-const formatAction = (action: Action) => {
-  switch (action.type) {
-    case ActionType.Clue: {
-      return `Gave clue: "${action.clue}" [${String(action.number)}]`;
-    }
-    case ActionType.Guess: {
-      return `Guessed word: "${action.word}"`;
-    }
-    case ActionType.EndTurn: {
-      switch (action.reason) {
-        case EndTurnReason.IncorrectGuess:
-          return `Ended turn due to incorrect guess`;
-        case EndTurnReason.NoMoreGuesses:
-          return `Ended turn as no more guesses are allowed`;
-        case EndTurnReason.Voluntary:
-          return `Ended turn voluntarily`;
-      }
-    }
-  }
 };
