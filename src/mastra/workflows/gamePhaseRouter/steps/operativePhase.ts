@@ -1,5 +1,6 @@
 import { createTool } from "@mastra/core/tools";
 import { createStep } from "@mastra/core/workflows";
+import { ModelMessage } from "ai";
 import dedent from "dedent";
 import z from "zod";
 import { ActionType, EndTurnReason } from "~/codenames/game";
@@ -26,6 +27,9 @@ export const operativePhaseStep = createStep({
       .map((c) => c.word);
     const formattedGameState = formatGameStateForOperative(state.game);
 
+    const discussion: ModelMessage[] = [
+      { role: "user", content: formattedGameState },
+    ];
     let shouldStop = false;
 
     const discussTool = createTool({
@@ -45,11 +49,14 @@ export const operativePhaseStep = createStep({
       `,
       inputSchema: z.object({ message: z.string() }),
       execute: async ({ message }, { tracingContext, requestContext } = {}) => {
-        const result = await operativeAgent.generate(
-          [formattedGameState, message],
-          { tracingContext, requestContext },
-        );
-        return { response: result.text };
+        discussion.push({ role: "user", content: message });
+        const result = await operativeAgent.generate(discussion, {
+          tracingContext,
+          requestContext,
+        });
+        const response = result.text;
+        discussion.push({ role: "assistant", content: response });
+        return { response };
       },
     });
 
